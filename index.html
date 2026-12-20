@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPS & Linux Command Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4; --panel:#FFFFFF; --ink:#1C2733; --muted:#5A6878; --line:#D3DAE2;
+  --accent:#1F6FB2; --accent-soft:#E1ECF7; --code-bg:#F5F7FA; --warn:#9A5B00; --warn-bg:#FFF4E0;
+  --mark:#FFE58A;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111922; --panel:#18222D; --ink:#D8E0E8; --muted:#8C9AAA; --line:#2A3746;
+    --accent:#6FB3E8; --accent-soft:#1D3348; --code-bg:#121B25; --warn:#F2B560; --warn-bg:#2E2414;
+    --mark:#6B5A12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111922; --panel:#18222D; --ink:#D8E0E8; --muted:#8C9AAA; --line:#2A3746;
+  --accent:#6FB3E8; --accent-soft:#1D3348; --code-bg:#121B25; --warn:#F2B560; --warn-bg:#2E2414;
+  --mark:#6B5A12;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55}
+code,pre,.cmd{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+aside{position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;padding:28px 20px 40px;border-right:1px solid var(--line)}
+aside h1{font-size:1.25rem;line-height:1.25;margin:0 0 4px;font-weight:700}
+aside .sub{color:var(--muted);font-size:.875rem;margin:0 0 20px}
+.toc-group{font-size:.8125rem;color:var(--muted);margin:22px 0 6px;font-weight:600}
+.toc a{display:flex;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.toc a:hover{background:var(--accent-soft)}
+.toc a .n{font-family:"IBM Plex Mono",monospace;color:var(--accent);min-width:1.4em;font-size:.8rem;padding-top:2px}
+.toc a.hidden{display:none}
+
+main{padding:0 36px 80px;min-width:0}
+.searchbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:20px 0 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.searchbar input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.searchbar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.count{color:var(--muted);font-size:.875rem;white-space:nowrap}
+.theme-btn,.menu-btn{font:inherit;font-size:.875rem;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.menu-btn{display:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.legend{margin:22px 0 8px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:.92rem;color:var(--muted)}
+.legend code{background:var(--code-bg);padding:1px 6px;border-radius:4px;color:var(--ink);font-size:.85rem}
+
+section{padding-top:36px}
+section.hidden{display:none}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-head .num{font-family:"IBM Plex Mono",monospace;font-size:1rem;color:var(--accent);font-weight:600}
+section h2{font-size:1.6rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.intro{color:var(--muted);max-width:72ch;margin:4px 0 16px}
+h3{font-size:1.02rem;margin:24px 0 8px;font-weight:600}
+h3.hidden{display:none}
+
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 40px;gap:14px;align-items:start;padding:10px 12px 10px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.row.hidden{display:none}
+.row .cmd{font-size:.875rem;white-space:pre-wrap;word-break:break-word;color:var(--ink);padding-top:2px}
+.row .desc{font-size:.92rem;color:var(--muted)}
+.copy{width:32px;height:32px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.copy.done{color:var(--accent);border-color:var(--accent)}
+.copy svg{width:15px;height:15px}
+
+.file{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.file.hidden{display:none}
+.file-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);font-size:.85rem}
+.file-head .path{font-family:"IBM Plex Mono",monospace;color:var(--accent);word-break:break-all}
+.file-head .label{color:var(--muted);font-family:"IBM Plex Sans",sans-serif}
+.file pre{margin:0;padding:14px 16px;overflow-x:auto;background:var(--code-bg);font-size:.84rem;line-height:1.6}
+
+.note{margin:12px 0;padding:12px 16px;border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:0 8px 8px 0;font-size:.92rem;max-width:80ch}
+.note.hidden{display:none}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.empty{display:none;padding:40px 0;color:var(--muted)}
+.empty.show{display:block}
+
+@media (max-width: 900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:fixed;inset:0;z-index:20;background:var(--bg);transform:translateX(-100%);transition:transform .2s ease;height:100%;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);border-right:none}
+  aside.open{transform:none}
+  .menu-btn{display:inline-block}
+  main{padding:0 16px 60px}
+  .row{grid-template-columns:minmax(0,1fr) 36px;gap:6px 10px}
+  .row .cmd{grid-column:1}
+  .row .desc{grid-column:1;grid-row:2}
+  .row .copy{grid-column:2;grid-row:1 / span 2}
+  .count{display:none}
+  section h2{font-size:1.35rem}
+}
+.close-toc{display:none}
+@media (max-width:900px){.close-toc{display:block;margin-bottom:12px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="toc">
+    <button class="theme-btn close-toc" id="closeToc">Close</button>
+    <h1>VPS & Linux Command Worksheet</h1>
+    <p class="sub">Ubuntu / Debian. From first login to a live site behind Nginx with HTTPS.</p>
+    <nav class="toc" id="tocList"></nav>
+  </aside>
+  <main>
+    <div class="searchbar">
+      <button class="menu-btn" id="openToc" aria-label="Open contents">Contents</button>
+      <input id="q" type="search" placeholder="Search commands, e.g. restart nginx, port, disk" autocomplete="off" aria-label="Search commands">
+      <span class="count" id="count"></span>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">Theme</button>
+    </div>
+    <div class="legend">
+      Replace placeholders before running: <code>youruser</code> your username, <code>SERVER_IP</code> your VPS IP address, <code>example.com</code> your domain, <code>myapp</code> your app name. Commands starting with <code>sudo</code> need admin rights. Press <code>/</code> to jump to search.
+    </div>
+    <div id="content"></div>
+    <p class="empty" id="empty">No commands match that search. Try a shorter word, like "log" or "user".</p>
+  </main>
+</div>
+
+<script>
+/* Data format: each section has items that are
+   ["command","description"]   a command row
+   {h:"Subheading"}              a subheading
+   {file:"path", label:"", code:``}  a config file / script block
+   {note:"text"}                 a warning or tip                        */
+const SETUP = [
+{id:"connect",t:"Connect to your VPS",i:"Your provider emails you an IP address and a root password (or lets you add an SSH key at creation). Run these from your own computer's terminal (PowerShell on Windows, Terminal on Mac/Linux).",x:[
+ ["ssh root@SERVER_IP","First login as root"],
+ ["ssh -p 2222 youruser@SERVER_IP","Log in on a custom SSH port"],
+ ["ssh -i ~/.ssh/id_ed25519 youruser@SERVER_IP","Log in using a specific private key file"],
+ ["exit","Close the SSH session"],
+ ["passwd","Change the password of the current user (do this first if given a default root password)"],
+ {h:"Save a shortcut on your computer"},
+ {file:"~/.ssh/config",label:"on your local machine",code:`Host myvps
+    HostName SERVER_IP
+    User youruser
+    Port 22
+    IdentityFile ~/.ssh/id_ed25519`},
+ ["ssh myvps","Connect using the shortcut above"],
+]},
+{id:"update",t:"Update the system & set basics",i:"Always do this on a fresh server before installing anything.",x:[
+ ["apt update","Refresh the list of available packages"],
+ ["apt upgrade -y","Install all available updates"],
+ ["apt full-upgrade -y","Upgrade including packages that need dependency changes"],
+ ["apt autoremove -y","Remove packages that are no longer needed"],
+ ["reboot","Restart the server (needed after kernel updates)"],
+ ["cat /etc/os-release","Show which Linux distribution and version you have"],
+ ["uname -a","Show kernel version and architecture"],
+ {h:"Hostname & timezone"},
+ ["hostnamectl set-hostname myserver","Set the server's hostname"],
+ ["hostnamectl","Show hostname and system info"],
+ ["timedatectl","Show current time, timezone, and NTP sync status"],
+ ["timedatectl list-timezones | grep Africa","Find your timezone name"],
+ ["timedatectl set-timezone Africa/Lagos","Set the timezone"],
+ {h:"Automatic security updates"},
+ ["apt install unattended-upgrades -y","Install the automatic updates tool"],
+ ["dpkg-reconfigure --priority=low unattended-upgrades","Turn automatic security updates on"],
+ {h:"Handy base tools"},
+ ["apt install -y curl wget git unzip htop ufw ca-certificates nano","Install tools you'll use all the time"],
+]},
+{id:"sudo-user",t:"Create a sudo user",i:"Stop working as root. Create your own user with admin (sudo) rights and use that from now on.",x:[
+ ["adduser youruser","Create a new user (asks for a password)"],
+ ["usermod -aG sudo youruser","Give the user admin rights"],
+ ["groups youruser","Confirm the user is in the sudo group"],
+ ["su - youruser","Switch to the new user"],
+ ["sudo whoami","Test sudo, should print root"],
+ {note:"Keep your root session open in another window until you've confirmed you can log in as the new user and run sudo."},
+]},
+{id:"ssh-keys",t:"SSH keys & hardening",i:"Keys are far safer than passwords. Generate the key on your own computer, copy it to the server, then turn off password login.",x:[
+ {h:"On your local computer"},
+ ["ssh-keygen -t ed25519 -C \"you@email.com\"","Create a new key pair (press Enter to accept defaults)"],
+ ["ssh-copy-id youruser@SERVER_IP","Copy your public key to the server (Mac/Linux)"],
+ ["type $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh youruser@SERVER_IP \"mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys\"","Copy your public key from Windows PowerShell"],
+ ["cat ~/.ssh/id_ed25519.pub","Print your public key (to paste into a provider panel or GitHub)"],
+ {h:"On the server"},
+ ["mkdir -p ~/.ssh && chmod 700 ~/.ssh","Create the .ssh folder with correct permissions"],
+ ["nano ~/.ssh/authorized_keys","Paste a public key manually, one per line"],
+ ["chmod 600 ~/.ssh/authorized_keys","Lock down the keys file (SSH refuses it otherwise)"],
+ {h:"Harden the SSH server"},
+ ["sudo nano /etc/ssh/sshd_config","Open the SSH server config"],
+ {file:"/etc/ssh/sshd_config",label:"change these lines",code:`PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+# Optional: move off port 22 (open the new port in UFW first!)
+# Port 2222`},
+ ["sudo sshd -t","Check the SSH config for errors before restarting"],
+ ["sudo systemctl restart ssh","Apply the changes (service may be called sshd on some systems)"],
+ {note:"Test a new login in a second terminal before closing your current one. If key login fails, you can still fix it from the open session or your provider's web console."},
+]},
+{id:"firewall",t:"Firewall (UFW) & Fail2ban",i:"Allow only what you need: SSH, HTTP, HTTPS. Fail2ban blocks IPs that keep failing to log in.",x:[
+ ["sudo ufw allow OpenSSH","Allow SSH (do this BEFORE enabling the firewall)"],
+ ["sudo ufw allow 2222/tcp","Allow a custom SSH port if you changed it"],
+ ["sudo ufw allow 'Nginx Full'","Allow HTTP (80) and HTTPS (443) once Nginx is installed"],
+ ["sudo ufw allow 80,443/tcp","Same as above, by port number"],
+ ["sudo ufw enable","Turn the firewall on"],
+ ["sudo ufw status verbose","Show whether it's active and which rules exist"],
+ ["sudo ufw status numbered","Show rules with numbers (for deleting)"],
+ ["sudo ufw delete 3","Delete rule number 3"],
+ ["sudo ufw deny 3306","Block a port (e.g. MySQL from the outside)"],
+ ["sudo ufw allow from 203.0.113.5 to any port 5432","Allow one IP to reach one port only"],
+ ["sudo ufw app list","List app profiles UFW knows about"],
+ ["sudo ufw disable","Turn the firewall off"],
+ ["sudo ufw reset","Wipe all rules and start over"],
+ {h:"Fail2ban"},
+ ["sudo apt install fail2ban -y","Install Fail2ban"],
+ ["sudo cp /etc/fail2ban/jail.conf /etc/fail2ban/jail.local","Make an editable copy of the config"],
+ ["sudo systemctl enable --now fail2ban","Start it and run it on every boot"],
+ ["sudo fail2ban-client status","List active jails"],
+ ["sudo fail2ban-client status sshd","Show banned IPs for SSH"],
+ ["sudo fail2ban-client set sshd unbanip 1.2.3.4","Unban an IP (e.g. if you locked yourself out)"],
+]},
+{id:"swap",t:"Add a swap file",i:"Small VPS plans (1–2 GB RAM) can run out of memory during builds like npm install. Swap gives you a safety buffer on disk.",x:[
+ ["free -h","Check RAM and existing swap"],
+ ["sudo fallocate -l 2G /swapfile","Create a 2 GB file"],
+ ["sudo chmod 600 /swapfile","Restrict access to root"],
+ ["sudo mkswap /swapfile","Format it as swap"],
+ ["sudo swapon /swapfile","Turn swap on"],
+ ["echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab","Keep swap on after reboots"],
+ ["sudo sysctl vm.swappiness=10","Only use swap when RAM is nearly full"],
+ ["echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf","Make that setting permanent"],
+ ["swapon --show","Confirm swap is active"],
+]},
+{id:"nginx-install",t:"Install & control Nginx",i:"Nginx serves your websites and forwards traffic to your apps.",x:[
+ ["sudo apt install nginx -y","Install Nginx"],
+ ["sudo systemctl enable --now nginx","Start Nginx and run it on boot"],
+ ["curl -I http://localhost","Check it responds (look for HTTP/1.1 200 OK)"],
+ {h:"Everyday Nginx commands"},
+ ["sudo nginx -t","Test the config for errors. Run this before every reload"],
+ ["sudo systemctl reload nginx","Apply config changes without dropping connections"],
+ ["sudo systemctl restart nginx","Full restart"],
+ ["sudo systemctl status nginx","Is it running? Shows recent errors too"],
+ ["sudo systemctl stop nginx","Stop Nginx"],
+ ["sudo nginx -T","Print the entire combined config that Nginx is using"],
+ ["nginx -v","Show installed version"],
+ {h:"Where things live"},
+ ["/etc/nginx/nginx.conf","Main config file (rarely needs editing)"],
+ ["/etc/nginx/sites-available/","Your site configs go here"],
+ ["/etc/nginx/sites-enabled/","Symlinks to sites that are switched on"],
+ ["/var/www/","Common place for website files"],
+ ["/var/log/nginx/access.log","Every request that hits the server"],
+ ["/var/log/nginx/error.log","Errors, first place to look when a site breaks"],
+ {h:"Enable & disable sites"},
+ ["sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/","Enable a site"],
+ ["sudo rm /etc/nginx/sites-enabled/example.com","Disable a site (config stays in sites-available)"],
+ ["sudo rm /etc/nginx/sites-enabled/default","Remove the default welcome page"],
+ ["sudo tail -f /var/log/nginx/error.log","Watch errors live while you test"],
+]},
+{id:"nginx-sites",t:"Nginx site configs",i:"Point your domain's A record to SERVER_IP first (at your domain registrar). Then create one config file per site.",x:[
+ {h:"Static website (HTML/CSS/JS, React build, etc.)"},
+ ["sudo mkdir -p /var/www/example.com/html","Create the site folder"],
+ ["sudo chown -R $USER:$USER /var/www/example.com","Make your user the owner so you can upload files"],
+ ["sudo nano /etc/nginx/sites-available/example.com","Create the site config"],
+ {file:"/etc/nginx/sites-available/example.com",label:"static site",code:`server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    root /var/www/example.com/html;
+    index index.html;
+
+    location / {
+        # For single-page apps (React/Vue), use: try_files $uri /index.html;
+        try_files $uri $uri/ =404;
+    }
+
+    # Cache static assets
+    location ~* \\.(css|js|png|jpg|jpeg|gif|svg|webp|ico|woff2?)$ {
+        expires 30d;
+        access_log off;
+    }
+}`},
+ {h:"Reverse proxy to an app (Node, Python, Go, etc.)"},
+ {file:"/etc/nginx/sites-available/api.example.com",label:"app running on port 3000",code:`server {
+    listen 80;
+    server_name api.example.com;
+
+    client_max_body_size 20M;   # allow uploads up to 20 MB
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # WebSocket support
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 90s;
+    }
+}`},
+ {h:"PHP site (WordPress, Laravel)"},
+ ["sudo apt install php-fpm php-mysql -y","Install PHP-FPM and MySQL support"],
+ ["ls /run/php/","Find the exact PHP-FPM socket name (e.g. php8.3-fpm.sock)"],
+ {file:"/etc/nginx/sites-available/example.com",label:"PHP site",code:`server {
+    listen 80;
+    server_name example.com www.example.com;
+    root /var/www/example.com/html;   # Laravel: /var/www/example.com/public
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \\.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    location ~ /\\.ht { deny all; }
+}`},
+ {h:"Redirect www to non-www"},
+ {file:"/etc/nginx/sites-available/example.com",label:"add as a separate server block",code:`server {
+    listen 80;
+    server_name www.example.com;
+    return 301 http://example.com$request_uri;
+}`},
+ {h:"Basic password protection"},
+ ["sudo apt install apache2-utils -y","Install the htpasswd tool"],
+ ["sudo htpasswd -c /etc/nginx/.htpasswd admin","Create a login called admin"],
+ {file:"inside a location block",label:"add these two lines",code:`auth_basic "Restricted";
+auth_basic_user_file /etc/nginx/.htpasswd;`},
+ {h:"Useful extras for nginx.conf (inside the http block)"},
+ {file:"/etc/nginx/nginx.conf",label:"compression & hide version",code:`server_tokens off;
+gzip on;
+gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;`},
+ {note:"After any change: sudo nginx -t, then sudo systemctl reload nginx."},
+]},
+{id:"ssl",t:"HTTPS with Let's Encrypt (Certbot)",i:"Free SSL certificates that renew automatically. Your domain must already point to the server and port 80 must be open.",x:[
+ ["sudo apt install certbot python3-certbot-nginx -y","Install Certbot and its Nginx plugin"],
+ ["sudo certbot --nginx -d example.com -d www.example.com","Get a certificate and let Certbot edit your Nginx config"],
+ ["sudo certbot --nginx -d api.example.com","Add a certificate for a subdomain"],
+ ["sudo certbot certificates","List your certificates and expiry dates"],
+ ["sudo certbot renew --dry-run","Test that auto-renewal works"],
+ ["sudo certbot renew","Renew certificates that are close to expiring"],
+ ["systemctl list-timers | grep certbot","Confirm the renewal timer is scheduled"],
+ ["sudo certbot delete --cert-name example.com","Remove a certificate"],
+ ["curl -I https://example.com","Check HTTPS responds"],
+ {note:"Behind Cloudflare with the orange cloud on? Set SSL mode to Full (strict) after installing the certificate, or you'll get redirect loops."},
+]},
+{id:"deploy",t:"Deploy an app",i:"Two common setups: a Node.js app kept alive by PM2, and a Python app run as a systemd service. Both sit behind the reverse-proxy config above.",x:[
+ {h:"Node.js with PM2"},
+ ["curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -","Add the Node.js LTS package source"],
+ ["sudo apt install nodejs -y","Install Node.js and npm"],
+ ["node -v && npm -v","Check versions"],
+ ["sudo npm install -g pm2","Install PM2 process manager"],
+ ["cd /var/www && git clone https://github.com/you/myapp.git","Get your code onto the server"],
+ ["cd myapp && npm ci","Install exact dependencies from package-lock.json"],
+ ["npm run build","Build the app if it needs it"],
+ ["pm2 start npm --name myapp -- start","Run npm start under PM2"],
+ ["pm2 start server.js --name myapp","Or start a file directly"],
+ ["pm2 list","See all running apps"],
+ ["pm2 logs myapp","Live logs"],
+ ["pm2 restart myapp","Restart after deploying new code"],
+ ["pm2 reload myapp","Zero-downtime restart (cluster mode)"],
+ ["pm2 stop myapp","Stop the app"],
+ ["pm2 delete myapp","Remove it from PM2"],
+ ["pm2 monit","Live CPU / memory dashboard"],
+ ["pm2 startup","Prints a command to run so PM2 starts on boot. Copy and run it"],
+ ["pm2 save","Save the current app list so it comes back after reboot"],
+ {h:"Python (Flask / Django / FastAPI) with systemd"},
+ ["sudo apt install python3-venv python3-pip -y","Install Python tooling"],
+ ["python3 -m venv venv","Create a virtual environment in the project folder"],
+ ["source venv/bin/activate","Activate it"],
+ ["pip install -r requirements.txt gunicorn","Install dependencies plus Gunicorn"],
+ ["deactivate","Leave the virtual environment"],
+ ["sudo nano /etc/systemd/system/myapp.service","Create a service file"],
+ {file:"/etc/systemd/system/myapp.service",label:"systemd unit",code:`[Unit]
+Description=My Python app
+After=network.target
+
+[Service]
+User=youruser
+Group=www-data
+WorkingDirectory=/var/www/myapp
+Environment="PATH=/var/www/myapp/venv/bin"
+EnvironmentFile=/var/www/myapp/.env
+# Flask: app:app   Django: myproject.wsgi:application
+# FastAPI: add  -k uvicorn.workers.UvicornWorker
+ExecStart=/var/www/myapp/venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target`},
+ ["sudo systemctl daemon-reload","Tell systemd about the new/changed file"],
+ ["sudo systemctl enable --now myapp","Start it and run on boot"],
+ ["sudo journalctl -u myapp -f","Watch its logs"],
+ {h:"Simple update script"},
+ {file:"/var/www/myapp/deploy.sh",label:"run with: bash deploy.sh",code:`#!/usr/bin/env bash
+set -e
+cd /var/www/myapp
+git pull origin main
+npm ci
+npm run build
+pm2 restart myapp
+echo "Deployed at $(date)"`},
+ ["chmod +x deploy.sh","Make the script executable"],
+ {h:"Environment variables"},
+ ["nano .env","Keep secrets in a .env file, never in git"],
+ ["chmod 600 .env","Only the owner can read it"],
+ ["echo '.env' >> .gitignore","Make sure git ignores it"],
+]},
+];
+
+const REF = [
+{id:"files",t:"Files & navigation",x:[
+ ["pwd","Show the folder you're in"],
+ ["ls","List files"],
+ ["ls -la","List all files, including hidden ones, with details"],
+ ["ls -lh","List with human-readable sizes"],
+ ["ls -lt","List sorted by last modified"],
+ ["cd /var/www","Go to a folder"],
+ ["cd ..","Go up one level"],
+ ["cd ~","Go to your home folder"],
+ ["cd -","Go back to the previous folder"],
+ ["tree -L 2","Show folder structure 2 levels deep (apt install tree)"],
+ ["mkdir myfolder","Create a folder"],
+ ["mkdir -p a/b/c","Create nested folders in one go"],
+ ["touch file.txt","Create an empty file (or update its timestamp)"],
+ ["cp file.txt backup.txt","Copy a file"],
+ ["cp -r folder/ folder-copy/","Copy a folder and everything in it"],
+ ["mv old.txt new.txt","Rename a file"],
+ ["mv file.txt /tmp/","Move a file"],
+ ["rm file.txt","Delete a file"],
+ ["rm -r folder/","Delete a folder and its contents"],
+ ["rm -rf folder/","Force-delete without asking. Double-check the path!"],
+ ["rmdir emptyfolder","Delete an empty folder"],
+ ["ln -s /path/to/target linkname","Create a symbolic link (shortcut)"],
+ ["file something","Tell what type of file it is"],
+ ["stat file.txt","Detailed info: size, permissions, dates"],
+ ["realpath file.txt","Show the full path of a file"],
+ {note:"There is no recycle bin. rm is permanent."},
+]},
+{id:"view-edit",t:"Viewing & editing text",x:[
+ ["cat file.txt","Print a whole file"],
+ ["less file.txt","Scroll through a file (q to quit, / to search)"],
+ ["head -n 20 file.txt","First 20 lines"],
+ ["tail -n 50 file.txt","Last 50 lines"],
+ ["tail -f /var/log/syslog","Follow a file live as it grows (Ctrl+C to stop)"],
+ ["wc -l file.txt","Count lines"],
+ ["nano file.txt","Edit with nano (easiest editor)"],
+ ["vim file.txt","Edit with vim"],
+ ["echo \"hello\" > file.txt","Write text to a file (overwrites)"],
+ ["echo \"hello\" >> file.txt","Append text to a file"],
+ ["echo \"line\" | sudo tee -a /etc/somefile","Append to a root-owned file"],
+ ["diff a.txt b.txt","Show differences between two files"],
+ ["sed -i 's/old/new/g' file.txt","Find and replace text inside a file"],
+ ["sort file.txt | uniq","Sort lines and remove duplicates"],
+ ["cut -d: -f1 /etc/passwd","Pull out the first column (here: all usernames)"],
+ ["awk '{print $1}' access.log","Print the first field of each line"],
+ {h:"nano keys"},
+ ["Ctrl+O, Enter","Save"],
+ ["Ctrl+X","Exit"],
+ ["Ctrl+W","Search"],
+ ["Ctrl+K / Ctrl+U","Cut line / paste line"],
+ ["Alt+U","Undo"],
+ {h:"vim survival keys"},
+ ["i","Start typing (insert mode)"],
+ ["Esc","Leave insert mode"],
+ [":w",  "Save"],
+ [":q!","Quit without saving"],
+ [":wq","Save and quit"],
+ ["/word","Search for word, n for next"],
+ ["dd / u","Delete line / undo"],
+]},
+{id:"search",t:"Finding files & text",x:[
+ ["find / -name \"nginx.conf\" 2>/dev/null","Find a file by name anywhere, hiding permission errors"],
+ ["find . -name \"*.log\"","Find all .log files in the current folder and below"],
+ ["find /var/log -type f -mtime -1","Files modified in the last day"],
+ ["find . -type f -size +100M","Files bigger than 100 MB"],
+ ["find . -name \"*.tmp\" -delete","Find and delete matching files"],
+ ["grep \"error\" file.log","Show lines that contain error"],
+ ["grep -i \"error\" file.log","Same, ignoring case"],
+ ["grep -rn \"API_KEY\" /var/www/myapp","Search all files in a folder, with line numbers"],
+ ["grep -v \"debug\" file.log","Show lines that do NOT contain debug"],
+ ["grep -c \"404\" access.log","Count matching lines"],
+ ["grep -E \"error|fail\" file.log","Match either word"],
+ ["which nginx","Show where a command's program lives"],
+ ["whereis nginx","Program, config, and manual locations"],
+ ["history | grep ssh","Search commands you've run before"],
+ ["Ctrl+R","Search your command history interactively"],
+]},
+{id:"perms",t:"Permissions & ownership",i:"Read (r=4), write (w=2), execute (x=1). Three digits: owner, group, everyone else. So 755 = rwx for owner, r-x for group and others.",x:[
+ ["ls -l","See permissions, e.g. -rw-r--r-- user group"],
+ ["chmod 644 file.txt","Owner read/write, others read. Normal for files"],
+ ["chmod 755 folder/","Owner full, others read/enter. Normal for folders and scripts"],
+ ["chmod 600 secret.key","Only the owner can read/write. For keys and .env files"],
+ ["chmod +x script.sh","Make a script executable"],
+ ["chmod -R 755 folder/","Apply recursively"],
+ ["chown youruser file.txt","Change file owner"],
+ ["chown youruser:www-data file.txt","Change owner and group"],
+ ["sudo chown -R www-data:www-data /var/www/example.com","Give the web server ownership (e.g. for WordPress uploads)"],
+ ["find /var/www/site -type d -exec chmod 755 {} \\;","Set all folders to 755"],
+ ["find /var/www/site -type f -exec chmod 644 {} \\;","Set all files to 644"],
+ {note:"Never use chmod 777 to fix a problem. It lets anyone write to the files. Fix the owner instead."},
+]},
+{id:"users",t:"Users & groups",x:[
+ ["whoami","Which user you are"],
+ ["id","Your user ID and groups"],
+ ["who","Who is logged in right now"],
+ ["last","Recent logins"],
+ ["sudo adduser username","Create a user"],
+ ["sudo deluser --remove-home username","Delete a user and their home folder"],
+ ["sudo passwd username","Set someone's password"],
+ ["sudo usermod -aG groupname username","Add a user to a group (log out/in to apply)"],
+ ["sudo usermod -aG www-data youruser","Let your user share files with the web server"],
+ ["sudo groupadd devs","Create a group"],
+ ["groups username","List a user's groups"],
+ ["getent group sudo","List members of a group"],
+ ["sudo su -","Become root"],
+ ["sudo -u www-data command","Run a command as another user"],
+ ["sudo visudo","Safely edit sudo permissions"],
+ ["sudo passwd -l username","Lock an account"],
+]},
+{id:"processes",t:"Processes & performance",x:[
+ ["htop","Interactive process viewer (F9 to kill, F10 to quit)"],
+ ["top","Basic process viewer (q to quit)"],
+ ["ps aux","All running processes"],
+ ["ps aux | grep node","Find a specific process"],
+ ["ps aux --sort=-%mem | head","Top memory users"],
+ ["ps aux --sort=-%cpu | head","Top CPU users"],
+ ["pgrep -a nginx","Process IDs by name"],
+ ["kill 1234","Ask process 1234 to stop"],
+ ["kill -9 1234","Force-kill process 1234"],
+ ["pkill -f myapp","Kill processes whose command matches"],
+ ["killall node","Kill all processes with that name"],
+ ["free -h","RAM and swap usage"],
+ ["uptime","How long it's been up, plus load average"],
+ ["nproc","Number of CPU cores"],
+ ["lscpu","CPU details"],
+ ["vmstat 1 5","CPU/memory stats every second, 5 times"],
+ ["dmesg -T | tail","Recent kernel messages (look for out-of-memory kills)"],
+ {h:"Run things in the background"},
+ ["command &","Run in the background"],
+ ["nohup command > out.log 2>&1 &","Keep running after you log out"],
+ ["jobs / fg / bg","List, bring forward, or resume background jobs"],
+ ["Ctrl+Z","Pause the current command"],
+ ["Ctrl+C","Stop the current command"],
+ {h:"tmux (sessions that survive disconnects)"},
+ ["sudo apt install tmux -y","Install tmux"],
+ ["tmux new -s work","Start a named session"],
+ ["Ctrl+B then D","Detach and leave it running"],
+ ["tmux ls","List sessions"],
+ ["tmux attach -t work","Reconnect to the session"],
+]},
+{id:"disk",t:"Disk & storage",x:[
+ ["df -h","Free space on each disk"],
+ ["du -sh *","Size of each item in the current folder"],
+ ["du -sh /var/log","Size of one folder"],
+ ["du -h / --max-depth=1 2>/dev/null | sort -hr | head","Biggest top-level folders"],
+ ["sudo apt install ncdu -y && ncdu /","Interactive disk usage explorer"],
+ ["lsblk","List disks and partitions"],
+ ["sudo fdisk -l","Detailed partition info"],
+ ["mount | column -t","What's mounted where"],
+ ["sudo mount /dev/sdb1 /mnt/data","Mount an extra volume"],
+ ["cat /etc/fstab","Volumes mounted at boot"],
+ {h:"Free up space"},
+ ["sudo apt clean","Clear downloaded package files"],
+ ["sudo journalctl --vacuum-size=200M","Shrink system logs to 200 MB"],
+ ["sudo find /var/log -name \"*.gz\" -delete","Delete old compressed logs"],
+ ["docker system prune -a","Remove unused Docker images/containers (if you use Docker)"],
+ ["pm2 flush","Clear PM2 logs"],
+]},
+{id:"services",t:"Services (systemd) & logs",x:[
+ ["sudo systemctl start nginx","Start a service"],
+ ["sudo systemctl stop nginx","Stop a service"],
+ ["sudo systemctl restart nginx","Restart a service"],
+ ["sudo systemctl reload nginx","Reload config without full restart (if supported)"],
+ ["systemctl status nginx","Status and last log lines"],
+ ["sudo systemctl enable nginx","Start on boot"],
+ ["sudo systemctl disable nginx","Don't start on boot"],
+ ["sudo systemctl enable --now myapp","Enable and start in one go"],
+ ["systemctl is-active nginx","Prints active or inactive"],
+ ["systemctl list-units --type=service --state=running","All running services"],
+ ["systemctl --failed","Services that crashed"],
+ ["sudo systemctl daemon-reload","Reload after editing a .service file"],
+ {h:"Logs with journalctl"},
+ ["journalctl -u nginx","All logs for one service"],
+ ["journalctl -u myapp -f","Follow a service's logs live"],
+ ["journalctl -u myapp --since \"1 hour ago\"","Logs from the last hour"],
+ ["journalctl -u myapp -n 100 --no-pager","Last 100 lines"],
+ ["journalctl -p err -b","Errors since the last boot"],
+ ["journalctl -b -1","Logs from the previous boot (after a crash)"],
+ ["journalctl --disk-usage","How much space logs use"],
+ {h:"Classic log files"},
+ ["/var/log/syslog","General system log"],
+ ["/var/log/auth.log","Logins and sudo use"],
+ ["sudo grep \"Failed password\" /var/log/auth.log | tail","Recent failed login attempts"],
+]},
+{id:"apt",t:"Packages (apt)",x:[
+ ["sudo apt update","Refresh package lists"],
+ ["sudo apt upgrade","Install updates"],
+ ["sudo apt install package","Install a package"],
+ ["sudo apt install ./file.deb","Install a downloaded .deb file"],
+ ["sudo apt remove package","Remove a package (keep its config)"],
+ ["sudo apt purge package","Remove package and its config"],
+ ["sudo apt autoremove","Remove leftover dependencies"],
+ ["apt search keyword","Search for packages"],
+ ["apt show package","Package details"],
+ ["apt list --installed","List installed packages"],
+ ["apt list --upgradable","List packages with updates waiting"],
+ ["dpkg -l | grep nginx","Check if something is installed"],
+ ["sudo add-apt-repository ppa:name/ppa","Add a PPA repository"],
+ ["sudo snap install package","Install a snap package"],
+]},
+{id:"network",t:"Networking",x:[
+ ["ip a","Your IP addresses"],
+ ["curl ifconfig.me","Your public IP"],
+ ["ping -c 4 google.com","Test connectivity"],
+ ["sudo ss -tulpn","Which programs are listening on which ports"],
+ ["sudo ss -tulpn | grep :80","What's using port 80"],
+ ["sudo lsof -i :3000","What process is on port 3000"],
+ ["curl -I https://example.com","Fetch only response headers"],
+ ["curl -v http://localhost:3000","Verbose request, good for debugging"],
+ ["curl -X POST -H \"Content-Type: application/json\" -d '{\"a\":1}' http://localhost:3000/api","Send a JSON POST request"],
+ ["wget https://example.com/file.zip","Download a file"],
+ ["dig example.com +short","What IP a domain points to"],
+ ["dig example.com MX","Mail records"],
+ ["nslookup example.com","Alternative DNS lookup"],
+ ["traceroute example.com","Route to a host (apt install traceroute)"],
+ ["nc -zv SERVER_IP 22","Test whether a port is open"],
+ ["cat /etc/hosts","Local hostname overrides"],
+ ["resolvectl status","DNS servers in use"],
+]},
+{id:"transfer",t:"Transfers, archives & backups",x:[
+ {h:"Copy between your computer and the server (run on your computer)"},
+ ["scp file.zip youruser@SERVER_IP:/home/youruser/","Upload a file"],
+ ["scp -r ./dist youruser@SERVER_IP:/var/www/example.com/html","Upload a folder"],
+ ["scp youruser@SERVER_IP:/var/backups/db.sql .","Download a file"],
+ ["rsync -avz ./dist/ youruser@SERVER_IP:/var/www/example.com/html/","Sync a folder (only sends changes)"],
+ ["rsync -avz --delete ./dist/ youruser@SERVER_IP:/var/www/example.com/html/","Sync and remove files that no longer exist locally"],
+ ["rsync -avz -e \"ssh -p 2222\" ./src/ youruser@SERVER_IP:~/src/","Rsync over a custom SSH port"],
+ {h:"Archives"},
+ ["tar -czvf backup.tar.gz folder/","Compress a folder to .tar.gz"],
+ ["tar -xzvf backup.tar.gz","Extract a .tar.gz"],
+ ["tar -xzvf backup.tar.gz -C /target/dir","Extract to a specific folder"],
+ ["tar -tzvf backup.tar.gz","List contents without extracting"],
+ ["zip -r site.zip folder/","Create a zip"],
+ ["unzip site.zip -d folder/","Extract a zip"],
+ {h:"Quick backup of a site"},
+ ["sudo tar -czf ~/site-$(date +%F).tar.gz /var/www/example.com","Dated archive of your site files"],
+]},
+{id:"cron",t:"Scheduled tasks (cron)",i:"Format: minute hour day-of-month month day-of-week command.",x:[
+ ["crontab -e","Edit your scheduled tasks"],
+ ["crontab -l","List your scheduled tasks"],
+ ["sudo crontab -e","Edit root's scheduled tasks"],
+ {file:"crontab -e",label:"examples",code:`# Every day at 2:00 AM, back up the site
+0 2 * * * tar -czf /home/youruser/backups/site-$(date +\\%F).tar.gz /var/www/example.com
+
+# Every 5 minutes
+*/5 * * * * /home/youruser/check.sh >> /home/youruser/check.log 2>&1
+
+# Every Sunday at 3:30 AM
+30 3 * * 0 /usr/bin/certbot renew --quiet
+
+# On every reboot
+@reboot /home/youruser/start.sh`},
+ ["grep CRON /var/log/syslog","Check whether cron jobs ran"],
+ {note:"Inside crontab, the % sign must be escaped as \\%. Always use full paths to commands and files."},
+]},
+{id:"db",t:"Databases",x:[
+ {h:"MySQL / MariaDB"},
+ ["sudo apt install mysql-server -y","Install MySQL"],
+ ["sudo mysql_secure_installation","Set security options"],
+ ["sudo mysql","Open the MySQL shell as root"],
+ {file:"inside the mysql shell",label:"create a database and user",code:`CREATE DATABASE myapp;
+CREATE USER 'myapp_user'@'localhost' IDENTIFIED BY 'strong_password';
+GRANT ALL PRIVILEGES ON myapp.* TO 'myapp_user'@'localhost';
+FLUSH PRIVILEGES;
+SHOW DATABASES;
+EXIT;`},
+ ["mysqldump -u myapp_user -p myapp > myapp.sql","Back up a database"],
+ ["mysql -u myapp_user -p myapp < myapp.sql","Restore a database"],
+ {h:"PostgreSQL"},
+ ["sudo apt install postgresql -y","Install PostgreSQL"],
+ ["sudo -u postgres psql","Open the Postgres shell"],
+ {file:"inside psql",label:"create a database and user",code:`CREATE USER myapp_user WITH PASSWORD 'strong_password';
+CREATE DATABASE myapp OWNER myapp_user;
+\\l      -- list databases
+\\du     -- list users
+\\c myapp  -- connect to a database
+\\dt     -- list tables
+\\q      -- quit`},
+ ["pg_dump -U myapp_user -h localhost myapp > myapp.sql","Back up a database"],
+ ["psql -U myapp_user -h localhost myapp < myapp.sql","Restore a database"],
+ {h:"Redis"},
+ ["sudo apt install redis-server -y","Install Redis"],
+ ["redis-cli ping","Should reply PONG"],
+ {note:"Keep database ports (3306, 5432, 6379) closed in UFW. Your apps connect over localhost."},
+]},
+{id:"docker",t:"Docker",x:[
+ ["curl -fsSL https://get.docker.com | sudo sh","Install Docker"],
+ ["sudo usermod -aG docker $USER","Run docker without sudo (log out and back in)"],
+ ["docker --version && docker compose version","Check install"],
+ ["docker ps","Running containers"],
+ ["docker ps -a","All containers, including stopped"],
+ ["docker images","Downloaded images"],
+ ["docker run -d -p 8080:80 --name web nginx","Run a container in the background"],
+ ["docker logs -f web","Follow container logs"],
+ ["docker exec -it web bash","Open a shell inside a container (use sh if bash is missing)"],
+ ["docker stop web && docker rm web","Stop and remove a container"],
+ ["docker build -t myapp .","Build an image from a Dockerfile"],
+ ["docker compose up -d","Start everything in docker-compose.yml"],
+ ["docker compose down","Stop and remove them"],
+ ["docker compose logs -f","Follow all compose logs"],
+ ["docker compose pull && docker compose up -d","Update images and restart"],
+ ["docker stats","Live resource use per container"],
+ ["docker system df","Disk used by Docker"],
+ {note:"Docker publishes ports around UFW. Bind to localhost (-p 127.0.0.1:3000:3000) and proxy through Nginx instead of exposing ports publicly."},
+]},
+{id:"git",t:"Git on the server",x:[
+ ["git config --global user.name \"Your Name\"","Set your name"],
+ ["git config --global user.email \"you@email.com\"","Set your email"],
+ ["ssh-keygen -t ed25519 -C \"server-deploy\"","Make a key for the server to pull from GitHub"],
+ ["cat ~/.ssh/id_ed25519.pub","Copy this into GitHub → repo Settings → Deploy keys"],
+ ["ssh -T git@github.com","Test the GitHub connection"],
+ ["git clone git@github.com:you/myapp.git","Clone a repo"],
+ ["git status","What changed"],
+ ["git pull","Get latest changes"],
+ ["git log --oneline -10","Last 10 commits"],
+ ["git checkout main","Switch branch"],
+ ["git fetch && git reset --hard origin/main","Force the server to match GitHub exactly (discards local changes)"],
+ ["git stash","Set aside local changes temporarily"],
+]},
+{id:"shell",t:"Terminal shortcuts & shell tricks",x:[
+ ["Tab","Auto-complete file and command names"],
+ ["↑ / ↓","Previous / next command"],
+ ["Ctrl+A / Ctrl+E","Jump to start / end of line"],
+ ["Ctrl+U","Clear the line"],
+ ["Ctrl+L or clear","Clear the screen"],
+ ["!!","Repeat the last command"],
+ ["sudo !!","Repeat the last command with sudo"],
+ ["history","Show command history"],
+ ["cmd1 && cmd2","Run cmd2 only if cmd1 succeeds"],
+ ["cmd1 || cmd2","Run cmd2 only if cmd1 fails"],
+ ["cmd > out.txt 2>&1","Save both output and errors to a file"],
+ ["cmd | less","Scroll through long output"],
+ ["watch -n 2 df -h","Re-run a command every 2 seconds"],
+ ["man ls","Manual page for any command"],
+ ["ls --help","Quick help for a command"],
+ ["alias ll='ls -la'","Create a shortcut (add to ~/.bashrc to keep it)"],
+ ["source ~/.bashrc","Reload your shell settings"],
+ ["export VAR=value","Set an environment variable for this session"],
+ ["env","List environment variables"],
+ ["echo $PATH","Where the shell looks for programs"],
+]},
+{id:"trouble",t:"Troubleshooting checklist",i:"Work through these in order when a site is down.",x:[
+ {h:"Site doesn't load at all"},
+ ["dig example.com +short","1. Does the domain point to SERVER_IP?"],
+ ["sudo ufw status","2. Are ports 80 and 443 allowed?"],
+ ["systemctl status nginx","3. Is Nginx running?"],
+ ["sudo nginx -t","4. Is the config valid?"],
+ ["sudo ss -tulpn | grep -E ':80|:443'","5. Is Nginx actually listening?"],
+ {h:"502 Bad Gateway"},
+ ["pm2 list  or  systemctl status myapp","Your app is down or crashed"],
+ ["curl http://127.0.0.1:3000","Does the app answer locally on the port Nginx expects?"],
+ ["sudo tail -n 50 /var/log/nginx/error.log","Look for connect() failed / connection refused"],
+ {h:"403 Forbidden / 404"},
+ ["ls -la /var/www/example.com/html","Do files exist, and can www-data read them?"],
+ ["namei -l /var/www/example.com/html/index.html","Check permissions on every folder in the path"],
+ ["sudo nginx -T | grep -A3 server_name","Is the right server block matching your domain?"],
+ {h:"Server slow or freezing"},
+ ["free -h && df -h","Out of memory or disk?"],
+ ["htop","What's eating CPU / RAM?"],
+ ["dmesg -T | grep -i \"killed process\"","Did the system kill a process for memory?"],
+ {h:"Locked out of SSH"},
+ ["Use your provider's web console","Log in there and check sshd_config, ufw, and fail2ban"],
+ ["sudo ufw allow OpenSSH","Re-open SSH"],
+ ["sudo fail2ban-client set sshd unbanip YOUR_IP","Unban yourself"],
+]},
+];
+
+/* ---------- render ---------- */
+const content = document.getElementById('content');
+const toc = document.getElementById('tocList');
+const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function el(tag, cls, text){const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+function copyBtn(getText){
+  const b=el('button','copy'); b.innerHTML=copyIcon; b.setAttribute('aria-label','Copy');
+  b.addEventListener('click',async()=>{
+    const t=getText();
+    try{ await navigator.clipboard.writeText(t); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch(_){} ta.remove(); }
+    b.innerHTML=checkIcon; b.classList.add('done'); b.setAttribute('aria-label','Copied');
+    setTimeout(()=>{b.innerHTML=copyIcon; b.classList.remove('done'); b.setAttribute('aria-label','Copy');},1400);
+  });
+  return b;
+}
+
+let total=0;
+function renderGroup(list, label, numbered){
+  toc.appendChild(el('div','toc-group',label));
+  list.forEach((s,idx)=>{
+    const sec=el('section'); sec.id=s.id;
+    const head=el('div','sec-head');
+    if(numbered) head.appendChild(el('span','num',String(idx+1)));
+    head.appendChild(el('h2',null,s.t)); sec.appendChild(head);
+    if(s.i) sec.appendChild(el('p','intro',s.i));
+    let rows=null;
+    const flush=()=>{rows=null;};
+    s.x.forEach(item=>{
+      if(Array.isArray(item)){
+        if(!rows){rows=el('div','rows'); sec.appendChild(rows);}
+        const r=el('div','row');
+        const c=el('div','cmd',item[0]); const d=el('div','desc',item[1]);
+        r.dataset.raw=(item[0]+' '+item[1]+' '+s.t).toLowerCase();
+        r.append(c,d,copyBtn(()=>item[0]));
+        rows.appendChild(r); total++;
+      } else if(item.h){
+        flush(); sec.appendChild(el('h3',null,item.h));
+      } else if(item.file){
+        flush();
+        const f=el('div','file');
+        const fh=el('div','file-head');
+        const left=el('div'); left.appendChild(el('span','path',item.file));
+        if(item.label){left.appendChild(document.createTextNode('  ')); left.appendChild(el('span','label',item.label));}
+        fh.append(left,copyBtn(()=>item.code));
+        const pre=el('pre'); const code=el('code',null,item.code); pre.appendChild(code);
+        f.append(fh,pre); f.dataset.raw=(item.file+' '+(item.label||'')+' '+item.code+' '+s.t).toLowerCase();
+        sec.appendChild(f); total++;
+      } else if(item.note){
+        flush(); const n=el('div','note',item.note); n.dataset.raw=(item.note+' '+s.t).toLowerCase(); sec.appendChild(n);
+      }
+    });
+    content.appendChild(sec);
+    const a=el('a'); a.href='#'+s.id;
+    a.appendChild(el('span','n',numbered?String(idx+1):'·'));
+    a.appendChild(el('span',null,s.t));
+    a.addEventListener('click',()=>document.getElementById('toc').classList.remove('open'));
+    toc.appendChild(a);
+  });
+}
+renderGroup(SETUP,'Setup, in order',true);
+renderGroup(REF,'Command reference',false);
+
+/* ---------- search ---------- */
+const q=document.getElementById('q'), count=document.getElementById('count'), empty=document.getElementById('empty');
+count.textContent=total+' entries';
+
+function highlight(node, term){
+  const orig=node.dataset.orig ?? node.textContent;
+  node.dataset.orig=orig;
+  if(!term){node.textContent=orig; return;}
+  const low=orig.toLowerCase(); let i=0, out=document.createDocumentFragment(), pos;
+  while((pos=low.indexOf(term,i))!==-1){
+    out.appendChild(document.createTextNode(orig.slice(i,pos)));
+    const m=el('mark',null,orig.slice(pos,pos+term.length)); out.appendChild(m);
+    i=pos+term.length;
+  }
+  out.appendChild(document.createTextNode(orig.slice(i)));
+  node.textContent=''; node.appendChild(out);
+}
+
+function filter(){
+  const raw=q.value.trim().toLowerCase();
+  const words=raw.split(/\s+/).filter(Boolean);
+  let shown=0;
+  document.querySelectorAll('section').forEach(sec=>{
+    let secHits=0;
+    sec.querySelectorAll('.row,.file,.note').forEach(it=>{
+      const ok=words.every(w=>it.dataset.raw.includes(w));
+      it.classList.toggle('hidden',!ok);
+      if(ok){secHits++; if(!it.classList.contains('note')) shown++;}
+      if(it.classList.contains('row')){
+        const hl=words.length===1?words[0]:(words.length?raw:'');
+        highlight(it.querySelector('.cmd'), words.length===1?words[0]:'');
+        highlight(it.querySelector('.desc'), words.length===1?words[0]:'');
+      }
+    });
+    sec.querySelectorAll('.rows').forEach(r=>{r.style.display=r.querySelector('.row:not(.hidden)')?'':'none';});
+    sec.querySelectorAll('h3').forEach(h=>h.classList.toggle('hidden',!!words.length));
+    sec.querySelectorAll('.intro').forEach(p=>p.style.display=words.length?'none':'');
+    sec.classList.toggle('hidden',words.length>0 && secHits===0);
+    const link=toc.querySelector('a[href="#'+sec.id+'"]');
+    if(link) link.classList.toggle('hidden',words.length>0 && secHits===0);
+  });
+  count.textContent=words.length? shown+' matches' : total+' entries';
+  empty.classList.toggle('show',words.length>0 && shown===0);
+}
+q.addEventListener('input',filter);
+document.addEventListener('keydown',e=>{
+  if(e.key==='/' && document.activeElement!==q){e.preventDefault(); q.focus(); window.scrollTo({top:0});}
+  if(e.key==='Escape' && document.activeElement===q){q.value=''; filter(); q.blur();}
+});
+
+/* ---------- theme & mobile menu ---------- */
+const root=document.documentElement;
+try{const t=localStorage.getItem('vps-theme'); if(t) root.dataset.theme=t;}catch(e){}
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try{localStorage.setItem('vps-theme',root.dataset.theme);}catch(e){}
+});
+document.getElementById('openToc').addEventListener('click',()=>document.getElementById('toc').classList.add('open'));
+document.getElementById('closeToc').addEventListener('click',()=>document.getElementById('toc').classList.remove('open'));
+</script>
+</body>
+</html>
